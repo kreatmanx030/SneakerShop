@@ -3,12 +3,10 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .forms import UserRegisterForm, ProfileForm
-from .models import Sneaker, SneakerSize, Order, Profile, Cart
-
+from .models import Sneaker, SneakerSize, Order, Profile, Cart, OrderStatus
 
 def about(request):
     return render(request, 'about.html')
-
 
 def catalog(request):
     brand_filter = request.GET.get('brand')
@@ -23,7 +21,6 @@ def catalog(request):
         sneakers = Sneaker.objects.none()
     return render(request, 'catalog.html', {'sneakers': sneakers})
 
-
 def register(request):
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
@@ -34,7 +31,6 @@ def register(request):
     else:
         form = UserRegisterForm()
     return render(request, 'register.html', {'form': form})
-
 
 def login_view(request):
     if request.method == 'POST':
@@ -50,16 +46,14 @@ def login_view(request):
             messages.error(request, 'Неверные данные')
     return render(request, 'login.html')
 
-
 def logout_view(request):
     logout(request)
     return redirect('home')
 
-
 @login_required
 def profile(request):
     profile = request.user
-    accepted_orders = Order.objects.filter(user=profile, status='accepted')
+    accepted_orders = Order.objects.filter(user=profile, status__name='accepted')
     if request.method == 'POST':
         form = ProfileForm(request.POST, instance=profile)
         if form.is_valid():
@@ -68,7 +62,6 @@ def profile(request):
     else:
         form = ProfileForm(instance=profile)
     return render(request, 'profile.html', {'form': form, 'profile': profile, 'accepted_orders': accepted_orders})
-
 
 @login_required
 def add_to_cart(request):
@@ -97,12 +90,10 @@ def add_to_cart(request):
         return redirect('cart')
     return redirect('catalog')
 
-
 @login_required
 def cart(request):
     cart_items = Cart.objects.filter(user=request.user)
     return render(request, 'cart.html', {'cart_items': cart_items})
-
 
 @login_required
 def remove_from_cart(request, item_id):
@@ -110,7 +101,6 @@ def remove_from_cart(request, item_id):
     item.delete()
     messages.success(request, 'Удалено из корзины')
     return redirect('cart')
-
 
 @login_required
 def checkout(request):
@@ -130,15 +120,13 @@ def checkout(request):
     else:
         return redirect('cart')
 
-
 @login_required
 def admin_orders(request):
     profile = request.user
     if not (profile.is_superuser or (profile.role and profile.role.permissions.filter(codename='can_view_orders').exists())):
         return redirect('home')
-    orders = Order.objects.filter(status='pending')
+    orders = Order.objects.filter(status__name='pending')
     return render(request, 'admin_orders.html', {'orders': orders})
-
 
 @login_required
 def accept_order(request, order_id):
@@ -146,16 +134,15 @@ def accept_order(request, order_id):
     if not (profile.is_superuser or (profile.role and profile.role.permissions.filter(codename='can_accept_orders').exists())):
         return redirect('home')
     order = get_object_or_404(Order, id=order_id)
-    order.status = 'accepted'
+    order.status = OrderStatus.objects.get(name='accepted')
     order.save()
     messages.success(request, 'Заявка принята')
     return redirect('admin_orders')
 
-
 @login_required
 def pay_order(request, order_id):
     profile = request.user
-    order = get_object_or_404(Order, id=order_id, user=profile, status='accepted')
+    order = get_object_or_404(Order, id=order_id, user=profile, status__name='accepted')
     if request.method == 'POST':
         card_number = request.POST['card_number']
         expiry_date = request.POST['expiry_date']
@@ -163,7 +150,7 @@ def pay_order(request, order_id):
         cardholder_name = request.POST['cardholder_name']
         payment_details = f"Карта: {card_number}, Срок: {expiry_date}, CVV: {cvv}, Владелец: {cardholder_name}"
         order.payment_details = payment_details
-        order.status = 'paid'
+        order.status = OrderStatus.objects.get(name='paid')
         order.save()
         messages.success(request, 'Заказ оплачен')
         return redirect('profile')

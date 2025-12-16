@@ -1,14 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
-
-STATUS_CHOICES = [
-    ('pending', 'Ожидает'),
-    ('accepted', 'Принят'),
-    ('paid', 'Оплачен'),
-]
-
-
 class Role(models.Model):
     name = models.CharField(max_length=50, unique=True)
     permissions = models.ManyToManyField('auth.Permission', blank=True)
@@ -16,14 +8,12 @@ class Role(models.Model):
     def __str__(self):
         return self.name
 
-
 class Profile(AbstractUser):
     address = models.TextField(blank=True)
     role = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return self.username
-
 
 class Sneaker(models.Model):
     brand = models.CharField(max_length=100)
@@ -34,14 +24,12 @@ class Sneaker(models.Model):
     def __str__(self):
         return f'{self.brand} {self.model}'
 
-
 class SneakerSize(models.Model):
     sneaker = models.ForeignKey(Sneaker, on_delete=models.CASCADE, related_name='sizes')
     size = models.IntegerField()
 
     def __str__(self):
         return f'{self.sneaker} size {self.size}'
-
 
 class Cart(models.Model):
     user = models.ForeignKey(Profile, on_delete=models.CASCADE)
@@ -52,17 +40,19 @@ class Cart(models.Model):
     def __str__(self):
         return f'{self.user.username} - {self.sneaker_size} x{self.quantity}'
 
+class OrderStatus(models.Model):
+    name = models.CharField(max_length=20, unique=True) 
+
+    def __str__(self):
+        return self.name
 
 class Order(models.Model):
-    user = models.ForeignKey(Profile, on_delete=models.CASCADE)
-    sneaker_size = models.ForeignKey(SneakerSize, on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField(default=1)
-    status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default='pending')
-    payment_details = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    user = models.ForeignKey(Profile, on_delete=models.CASCADE) 
+    sneaker_size = models.ForeignKey(SneakerSize, on_delete=models.CASCADE)  
+    quantity = models.PositiveIntegerField(default=1)  
+    status = models.ForeignKey(OrderStatus, on_delete=models.SET_DEFAULT, default=1) 
+    payment_details = models.TextField(blank=True) 
+    created_at = models.DateTimeField(auto_now_add=True) 
 
     def __str__(self):
         return f'Order by {self.user.username} for {self.sneaker_size} x{self.quantity}'
