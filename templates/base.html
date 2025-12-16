@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>SneakerShop</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        {% if not user.is_superuser %}
+        <nav>
+            <a href="{% url 'home' %}">Главное меню</a>
+            <a href="{% url 'catalog' %}">Каталог</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'cart' %}">Корзина{% if cart_count > 0 %} ({{ cart_count }}){% endif %}</a>
+                <div class="profile">
+                    <a href="{% url 'profile' %}">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M20.59 22C20.59 18.13 16.74 15 12 15C7.26 15 3.41 18.13 3.41 22" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        {% if accepted_orders_count > 0 %}({{ accepted_orders_count }}){% endif %}
+                    </a>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}">Вход</a>
+                <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+        {% else %}
+        <nav>
+            <a href="{% url 'admin_orders' %}">Заявки{% if pending_orders_count > 0 %} ({{ pending_orders_count }}){% endif %}</a>
+            <a href="{% url 'logout' %}">Выход</a>
+        </nav>
+        {% endif %}
+    </header>
+    <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

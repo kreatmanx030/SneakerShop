@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const expiryInput = document.getElementById('expiry_date');
+    expiryInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        e.target.value = value;
+    });
+});
+</script>
+<div class="profile-container">
+    <div class="profile-card">
+        <h2>Оплатить заказ</h2>
+        {% if order.sneaker_size.sneaker.image %}
+        <img src="{{ order.sneaker_size.sneaker.image.url }}" alt="{{ order.sneaker_size.sneaker.brand }} {{ order.sneaker_size.sneaker.model }}" style="max-width: 200px; height: auto; margin-bottom: 1em;">
+        {% endif %}
+        <p><strong>Заказ:</strong> {{ order.sneaker_size }}</p>
+        <p><strong>Цена:</strong> {{ order.sneaker_size.sneaker.price }} руб.</p>
+        <p><strong>Количество:</strong> {{ order.quantity }}</p>
+        <form method="post" class="payment-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="card_number">Номер карты</label>
+                <input type="text" id="card_number" name="card_number" placeholder="1234567890123456" required maxlength="16" pattern="[0-9]{16}" title="Введите 16 цифр номера карты" oninput="this.value = this.value.replace(/\D/g, '')">
+            </div>
+            <div class="form-group">
+                <label for="expiry_date">Срок действия</label>
+                <input type="text" id="expiry_date" name="expiry_date" placeholder="MM/YY" required maxlength="5" pattern="[0-9]{2}/[0-9]{2}" title="Введите срок в формате MM/YY" oninput="this.value = this.value.replace(/[^0-9/]/g, '')">
+            </div>
+            <div class="form-group">
+                <label for="cvv">CVV</label>
+                <input type="text" id="cvv" name="cvv" placeholder="123" required maxlength="3" pattern="[0-9]{3}" title="Введите 3 цифры CVV" oninput="this.value = this.value.replace(/\D/g, '')">
+            </div>
+            <div class="form-group">
+                <label for="cardholder_name">Имя владельца</label>
+                <input type="text" id="cardholder_name" name="cardholder_name" placeholder="IVAN IVANOV" required pattern="[A-Z\s]+" title="Введите имя заглавными английскими буквами" oninput="this.value = this.value.replace(/[^A-Z\s]/gi, '').toUpperCase()">
+            </div>
+            <button type="submit">Оплатить</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

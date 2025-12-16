@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Заявки на оплату</h2>
+<div class="orders-container">
+    {% for order in orders %}
+    <div class="order-card">
+        <p><strong>Пользователь:</strong> {{ order.user.username }}</p>
+        <p><strong>Кроссовки:</strong> {{ order.sneaker_size }}</p>
+        <p><strong>Дата:</strong> {{ order.created_at }}</p>
+        <a href="{% url 'accept_order' order.id %}" class="accept-btn">Принять</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

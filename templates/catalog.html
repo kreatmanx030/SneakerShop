@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Каталог кроссовок</h2>
+<form method="get" class="filter-form">
+    <input type="text" name="brand" placeholder="Марка" value="{{ request.GET.brand }}">
+    <input type="text" name="model" placeholder="Модель" value="{{ request.GET.model }}">
+    <button type="submit">Фильтровать</button>
+</form>
+<div class="sneakers">
+    {% for sneaker in sneakers %}
+    <div class="sneaker-card">
+            {% if sneaker.image %}
+            <img src="{{ sneaker.image.url }}" alt="{{ sneaker.brand }} {{ sneaker.model }}" style="max-width: 100%; height: 200px;">
+            {% endif %}
+            <h3>{{ sneaker.brand }} {{ sneaker.model }}</h3>
+            <p>Цена: {{ sneaker.price }} руб.</p>
+            <p>Размеры: {% for size in sneaker.sizes.all %}{{ size.size }} {% endfor %}</p>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_to_cart' %}">
+            {% csrf_token %}
+            <input type="hidden" name="sneaker_id" value="{{ sneaker.id }}">
+            <input type="number" name="size" placeholder="Введите размер" required>
+            <button type="submit">Добавить в корзину</button>
+        </form>
+        {% else %}
+        <p style="color: #dc3545; font-weight: bold;">Войдите в аккаунт, чтобы добавить в корзину</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Принять заявку</h2>
+<p>Пользователь: {{ order.user.username }}</p>
+<p>Кроссовки: {{ order.sneaker_size }}</p>
+<form method="post">
+    {% csrf_token %}
+    <textarea name="payment_details" placeholder="Реквизиты для оплаты" required></textarea>
+    <button type="submit">Принять</button>
+</form>
+{% endblock %}

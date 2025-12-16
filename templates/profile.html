@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="profile-container">
+    <h2>Ваш профиль</h2>
+    <div class="profile-card">
+        <div class="profile-avatar">
+            <div class="avatar-circle">{{ user.username|first|upper }}</div>
+        </div>
+        <div class="profile-info">
+            <div class="info-item">
+                <label>Имя пользователя:</label>
+                <span>{{ user.username }}</span>
+            </div>
+            <div class="info-item">
+                <label>Email:</label>
+                <span>{{ user.email }}</span>
+            </div>
+            {% if profile.address %}
+            <div class="info-item">
+                <label>Адрес:</label>
+                <span>{{ profile.address }}</span>
+            </div>
+            {% endif %}
+            <a href="{% url 'logout' %}">Выход</a>
+        </div>
+    </div>
+    {% if accepted_orders %}
+    <div class="profile-card" style="margin-top: 2em;">
+        <h3>Принятые заказы</h3>
+        {% for order in accepted_orders %}
+        <div class="order-card">
+            {% if order.sneaker_size.sneaker.image %}
+            <img src="{{ order.sneaker_size.sneaker.image.url }}" alt="{{ order.sneaker_size.sneaker.brand }} {{ order.sneaker_size.sneaker.model }}" style="max-width: 100px; height: auto; margin-bottom: 1em;">
+            {% endif %}
+            <p>Заказ от {{ order.created_at }}</p>
+            <p>Кроссовки: {{ order.sneaker_size }}</p>
+            <p>Цена: {{ order.sneaker_size.sneaker.price }} руб.</p>
+            <p>Количество: {{ order.quantity }}</p>
+            <a href="{% url 'pay_order' order.id %}" class="btn">Продолжить заказ</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

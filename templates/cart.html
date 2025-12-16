@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Ваша корзина</h2>
+{% if cart_items %}
+    <div class="cart-items">
+        {% for item in cart_items %}
+        <div class="cart-item">
+             {% if item.sneaker_size.sneaker.image %}
+             <img src="{{ item.sneaker_size.sneaker.image.url }}" alt="{{ item.sneaker_size.sneaker.brand }} {{ item.sneaker_size.sneaker.model }}" style="max-width: 100px; height: auto; margin-right: 1em;">
+             {% endif %}
+             <div>
+                 <h3>{{ item.sneaker_size.sneaker.brand }} {{ item.sneaker_size.sneaker.model }}</h3>
+                 <p>Цена: {{ item.sneaker_size.sneaker.price }} руб.</p>
+                 <p>Размер: {{ item.sneaker_size.size }}</p>
+                 <p>Количество: {{ item.quantity }}</p>
+                 <a href="{% url 'remove_from_cart' item.id %}">Удалить</a>
+             </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 2em;">
+        <form method="post" action="{% url 'checkout' %}">
+            {% csrf_token %}
+            <button type="submit" class="checkout-btn">Заказать</button>
+        </form>
+    </div>
+{% else %}
+    <div class="empty-cart">
+        <h2>Корзина пуста</h2>
+    </div>
+{% endif %}
+{% endblock %}
