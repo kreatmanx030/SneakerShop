@@ -7,10 +7,10 @@
         {% for item in cart_items %}
         <div class="cart-item">
              {% if item.sneaker_size.sneaker.image %}
-             <img src="{{ item.sneaker_size.sneaker.image.url }}" alt="{{ item.sneaker_size.sneaker.brand }} {{ item.sneaker_size.sneaker.model }}" style="max-width: 100px; height: auto; margin-right: 1em;">
+             <img src="{{ item.sneaker_size.sneaker.image.url }}" alt="{{ item.sneaker_size.sneaker.sneaker_model.brand.name }} {{ item.sneaker_size.sneaker.sneaker_model.name }}" style="max-width: 100px; height: auto; margin-right: 1em;">
              {% endif %}
              <div>
-                 <h3>{{ item.sneaker_size.sneaker.brand }} {{ item.sneaker_size.sneaker.model }}</h3>
+                 <h3>{{ item.sneaker_size.sneaker.sneaker_model.brand.name }} {{ item.sneaker_size.sneaker.sneaker_model.name }}</h3>
                  <p>Цена: {{ item.sneaker_size.sneaker.price }} руб.</p>
                  <p>Размер: {{ item.sneaker_size.size }}</p>
                  <p>Количество: {{ item.quantity }}</p>
@@ -19,10 +19,10 @@
         </div>
         {% endfor %}
     </div>
-    <div style="text-align: center; margin-top: 2em;">
+    <div style="text-align: center; margin-top: 5em;">
         <form method="post" action="{% url 'checkout' %}">
             {% csrf_token %}
-            <button type="submit" class="checkout-btn">Заказать</button>
+            <button type="submit" style="display: block; margin: 0 auto;">Заказать</button>
         </form>
     </div>
 {% else %}

@@ -13,7 +13,7 @@
             {% if sneaker.image %}
             <img src="{{ sneaker.image.url }}" alt="{{ sneaker.brand }} {{ sneaker.model }}" style="max-width: 100%; height: 200px;">
             {% endif %}
-            <h3>{{ sneaker.brand }} {{ sneaker.model }}</h3>
+            <h3>{{ sneaker.sneaker_model.brand.name }} {{ sneaker.sneaker_model.name }}</h3>
             <p>Цена: {{ sneaker.price }} руб.</p>
             <p>Размеры: {% for size in sneaker.sizes.all %}{{ size.size }} {% endfor %}</p>
         {% if user.is_authenticated %}

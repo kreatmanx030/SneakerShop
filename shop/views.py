@@ -6,22 +6,25 @@ from .forms import UserRegisterForm, ProfileForm
 from .models import Sneaker, SneakerSize, Order, Profile, Cart, OrderStatus
 
 def about(request):
+    """Отображает страницу 'О нас'"""
     return render(request, 'about.html')
 
 def catalog(request):
+    """Отображает каталог кроссовок с возможностью фильтрации по бренду и модели"""
     brand_filter = request.GET.get('brand')
     model_filter = request.GET.get('model')
     if brand_filter or model_filter:
         sneakers = Sneaker.objects.all()
         if brand_filter:
-            sneakers = sneakers.filter(brand__icontains=brand_filter)
+            sneakers = sneakers.filter(sneaker_model__brand__name__icontains=brand_filter)
         if model_filter:
-            sneakers = sneakers.filter(model__icontains=model_filter)
+            sneakers = sneakers.filter(sneaker_model__name__icontains=model_filter)
     else:
-        sneakers = Sneaker.objects.none()
+        sneakers = Sneaker.objects.all()
     return render(request, 'catalog.html', {'sneakers': sneakers})
 
 def register(request):
+    """Обрабатывает регистрацию нового пользователя"""
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
         if form.is_valid():
@@ -33,6 +36,7 @@ def register(request):
     return render(request, 'register.html', {'form': form})
 
 def login_view(request):
+    """Обрабатывает вход пользователя в систему"""
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
@@ -47,11 +51,13 @@ def login_view(request):
     return render(request, 'login.html')
 
 def logout_view(request):
+    """Выход пользователя из системы"""
     logout(request)
     return redirect('home')
 
 @login_required
 def profile(request):
+    """Отображает и позволяет редактировать профиль пользователя, включая принятые заказы"""
     profile = request.user
     accepted_orders = Order.objects.filter(user=profile, status__name='accepted')
     if request.method == 'POST':
@@ -65,6 +71,7 @@ def profile(request):
 
 @login_required
 def add_to_cart(request):
+    """Добавляет кроссовки в корзину пользователя"""
     if request.method == 'POST':
         sneaker_id = request.POST['sneaker_id']
         size = request.POST.get('size')
@@ -92,11 +99,13 @@ def add_to_cart(request):
 
 @login_required
 def cart(request):
+    """Отображает содержимое корзины пользователя"""
     cart_items = Cart.objects.filter(user=request.user)
     return render(request, 'cart.html', {'cart_items': cart_items})
 
 @login_required
 def remove_from_cart(request, item_id):
+    """Удаляет товар из корзины пользователя"""
     item = get_object_or_404(Cart, id=item_id, user=request.user)
     item.delete()
     messages.success(request, 'Удалено из корзины')
@@ -104,6 +113,7 @@ def remove_from_cart(request, item_id):
 
 @login_required
 def checkout(request):
+    """Оформляет заказ из товаров в корзине"""
     if request.method == 'POST':
         cart_items = Cart.objects.filter(user=request.user)
         if not cart_items:
@@ -122,6 +132,7 @@ def checkout(request):
 
 @login_required
 def admin_orders(request):
+    """Отображает список ожидающих заказов для администратора"""
     profile = request.user
     if not (profile.is_superuser or (profile.role and profile.role.permissions.filter(codename='can_view_orders').exists())):
         return redirect('home')
@@ -130,6 +141,7 @@ def admin_orders(request):
 
 @login_required
 def accept_order(request, order_id):
+    """Принимает заказ администратором"""
     profile = request.user
     if not (profile.is_superuser or (profile.role and profile.role.permissions.filter(codename='can_accept_orders').exists())):
         return redirect('home')
@@ -141,6 +153,7 @@ def accept_order(request, order_id):
 
 @login_required
 def pay_order(request, order_id):
+    """Обрабатывает оплату принятого заказа"""
     profile = request.user
     order = get_object_or_404(Order, id=order_id, user=profile, status__name='accepted')
     if request.method == 'POST':
